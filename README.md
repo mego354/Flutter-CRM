@@ -1,114 +1,112 @@
-# 💊 WEA Pharma ERP — Flutter Mobile & Web App
+# WEA Field Sales Rep Management System
+### نظام إدارة مناديب المبيعات الميدانية (Django REST + Flutter Offline-First + Docker)
 
-![Flutter](https://img.shields.io/badge/Flutter-3.24+-02569B?style=flat-square&logo=flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-3.11+-0175C2?style=flat-square&logo=dart&logoColor=white)
-![SQLite](https://img.shields.io/badge/Database-Offline--First%20SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20Web%20%7C%20Windows-27BEBE?style=flat-square)
-![RTL](https://img.shields.io/badge/UI-Arabic%20RTL%20%7C%20EGP-F8FAFC?style=flat-square)
+A complete, graduation-ready **Field Sales Rep Management System** combining a **Django 4.2 + DRF + Admin Dashboard** backend (PostgreSQL, JWT auth, Leaflet.js live GPS map, Chart.js sales analytics, ReportLab PDF invoices) with an **Offline-First Arabic RTL Flutter Mobile App** (`#27BEBE` teal design system, SQLite cache + sync queue, GPS check-ins, and offline/online PDF invoices), containerized with **Docker Compose**.
 
-An ultra-simple, **100% offline-first** Flutter ERP application built for single-user pharmacy and distribution workflows. Designed to match the Arabic RTL mobile UI and core business rules of **WEA Pharma ERP** with minimal dependencies and zero backend setup.
+> **ملخص عربي:** نظام متكامل لإدارة مناديب المبيعات الميدانية في شركات توزيع الأدوية (WEA Pharma)، يضم خادم **Django REST Framework** مع لوحة تحكم ويب تفاعلية (خريطة تتبع مباشر عبر GPS ورسوم بيانية للمبيعات والتحصيلات)، وتطبيق **Flutter** يدعم العمل أوفلاين (SQLite) مع المزامنة التلقائية وتسجيل الوصول الجغرافي (GPS Check-In) وإصدار فواتير PDF، وجاهز للتشغيل بأمر واحد عبر **Docker**.
 
 ---
 
-## 📋 Table of Contents
-- [Core Modules](#-core-modules-5--dashboard)
-- [Key Characteristics](#-key-characteristics)
-- [Prerequisites](#-prerequisites)
-- [Getting Started](#-getting-started)
-- [Verification & Tests](#-verification--tests)
-- [Usage Guide](#-usage-guide)
-- [Technical Documentation](#-technical-documentation)
+## Project Structure
 
----
-
-## 🧩 Core Modules (5 + Dashboard)
-
-| Module | Arabic Label | Key Capabilities |
-| :--- | :--- | :--- |
-| **Dashboard** | `الرئيسية` | Quick date-range presets (*Today, This Week [Sat–Fri], This Month, Last Month, All Time*), 6 live KPIs, and recent Sales/Purchases activity. |
-| **Inventory** | `المخزون والمنتجات` | Single-warehouse stock tracking with Weighted Average Cost (**WAC**), Product catalog CRUD, low/out-of-stock alerts, and manual Inward/Outward Stock Memos with safe reversal. |
-| **Sales** | `المبيعات` | Sales orders with automatic stock deduction, order-aware net-delta editing, cancellation, capped order-linked customer payments, and Sales Returns (`resalable` restocks vs. `damaged` does not restock). |
-| **Purchases** | `المشتريات` | Purchase orders with automatic stock addition and WAC recalculation, net-delta editing, cancellation, capped supplier payments, and Purchase Returns. |
-| **Contacts** | `جهات الاتصال` | Customers & Suppliers directory with live receivable/payable balances, credit-limit warning badges, Cards/Table view switcher, and chronological ledger history. |
-| **Reports** | `التقارير` | 4 instant SQLite aggregate reports: **Sales Summary**, **Purchases Summary**, **Inventory Summary & Valuation**, and **Accounts & Balances**. |
-
----
-
-## ✨ Key Characteristics
-
-- **🗄️ Offline-First SQLite:** Runs locally across platforms using:
-  - `sqflite` on **Android / iOS**
-  - `sqflite_common_ffi` on **Windows / Linux**
-  - `sqflite_common_ffi_web` (WebAssembly) on **Chrome / Edge**
-- **🚀 Single-User, Zero Friction:** No authentication or complex settings—launches directly into the Dashboard with pre-seeded Arabic demo data on first run.
-- **🎨 Arabic RTL & EGP (`ج.م`):** Light-only theme featuring **Cairo** typography, monospace numbers/codes, and exact WEA brand colors:
-  - Primary Teal: `#27BEBE`
-  - Slate Surface: `#F8FAFC`
-- **📦 Minimal Dependencies:** Built strictly with `sqflite`, `sqflite_common_ffi`, `sqflite_common_ffi_web`, `path`, `intl`, `google_fonts`, and `flutter_localizations`.
-
----
-
-## 🛠️ Prerequisites
-
-- **Flutter SDK:** `3.24+` *(tested on Flutter `3.41.6` / Dart `3.11.4`)*
-- **Android:** Android SDK + Emulator or a physical device with USB debugging enabled
-- **Web:** Google Chrome or Microsoft Edge
-
----
-
-## 🚀 Getting Started
-
-1. **Navigate to the project directory and install dependencies:**
-   ```powershell
-   cd "c:\D\Cooding\GENERAL\new\wea_flutter_app"
-   flutter pub get
-   ```
-
-2. **Run on your target platform:**
-
-   - **Android / Emulator:**
-     ```powershell
-     flutter devices
-     flutter run
-     ```
-   - **Web (Chrome or Edge):**
-     ```powershell
-     flutter run -d chrome
-     # or
-     flutter run -d edge
-     ```
-   - **Windows Desktop:**
-     ```powershell
-     flutter run -d windows
-     ```
-
----
-
-## ✅ Verification & Tests
-
-Run static analysis and the SQLite business-logic unit test suite:
-
-```powershell
-flutter analyze
-flutter test
+```text
+wea_flutter_app/
+├── backend/                    # Django 4.2 + DRF + Admin Dashboard + PDF Invoices
+│   ├── config/                 # Settings (PostgreSQL + SQLite fallback), URLs, WSGI
+│   ├── core/                   # Models, Atomic Services, ViewSets, Sync, Tests, Seed Command
+│   ├── templates/              # Responsive Arabic/English Dashboard & Branded Django Admin
+│   ├── static/css/             # #27BEBE Teal Admin Stylesheet
+│   ├── Dockerfile              # Python 3.12-slim + Gunicorn + WhiteNoise
+│   ├── entrypoint.sh           # Auto-migrate, seed_demo_data, collectstatic, Gunicorn
+│   └── requirements.txt
+├── mobile/                     # Flutter App (Arabic RTL, #27BEBE UI, SQLite, JWT, GPS, Sync, PDF)
+│   ├── lib/
+│   │   ├── db/                 # Local SQLite v2 schema (ERP + daily_visits + sync_queue)
+│   │   ├── services/           # ApiConfig, AuthService (JWT), LocationService, SyncService, InvoicePdfService
+│   │   ├── features/           # Auth, Visits (GPS), Dashboard, Inventory, Sales, Purchases, Contacts, Reports
+│   │   ├── theme/              # #27BEBE Design System & Cairo Typography
+│   │   └── widgets/            # AppShell (with Live Sync Pill), KPI Cards, Badges, Drawers
+│   └── test/                   # ERP business logic & offline sync/GPS/PDF tests
+├── docs/                       # Architecture, API Reference, Deployment & Codebase Docs
+├── docker-compose.yml          # PostgreSQL 16 + Django (Gunicorn) one-command stack
+├── .env.example                # Environment variables template
+└── README.md
 ```
 
 ---
 
-## 📖 Usage Guide
+## Tech Stack
 
-1. **Bottom Navigation (`5 tabs`):** Quickly switch between **الرئيسية** (Dashboard), **المخزون** (Inventory), **المبيعات** (Sales), **العملاء** (Contacts), and **القائمة** (RTL Drawer for **المشتريات**, **التقارير**, and all modules).
-2. **Quick-Add FAB (`+` button, bottom-left):** Opens a bottom sheet to create a new Sales Order, Purchase Order, Stock Memo, or Contact from anywhere in the app.
-3. **Payments & Returns:** Open any Sales or Purchase order detail screen to record capped payments or process partial/full returns.
-4. **Smart Search & Filters:** Every list includes a slide-over Filter Drawer with removable active filter chips and Arabic-normalized search.
-
-> **Tip:** Search automatically normalizes common Arabic character variations (`أ / إ / آ → ا`, `ة → ه`, `ى → ي`) for faster, typo-tolerant lookups.
+| Layer | Technology | Purpose |
+|---|---|---|
+| **Backend API** | Django 4.2, Django REST Framework, SimpleJWT | REST API, Role-based Auth (Admin / Rep), Atomic Transactions |
+| **API Docs** | `drf-spectacular` (OpenAPI 3 / Swagger UI) | Interactive API documentation at `/api/docs/` |
+| **Admin Dashboard** | Django Templates, Leaflet.js, Chart.js, WhiteNoise | Live GPS Tracking Map, Sales Analytics Charts, Master Data Admin |
+| **Database** | PostgreSQL 16 (Docker) / SQLite (Local & Tests) | Relational storage with atomic stock & receivable updates |
+| **PDF Invoices** | ReportLab (Backend) + `pdf`/`printing` (Flutter) | Downloadable branded PDF invoices online & offline |
+| **Mobile App** | Flutter 3.x, `sqflite`, `geolocator`, `connectivity_plus`, `http` | Arabic RTL `#27BEBE` UI, Offline-First Sync, GPS Check-In |
+| **Deployment** | Docker, Docker Compose, Gunicorn | Reproducible one-command deployment |
 
 ---
 
-## 📚 Technical Documentation
+## Quick Start (One-Command Docker Backend)
 
-Detailed technical guides are available in the [`docs/`](docs/README.md) directory:
+1. Copy the environment template (optional — sensible defaults are built in):
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Build and launch PostgreSQL + Django backend:
+   ```powershell
+   docker compose up --build
+   ```
+   On startup, the `web` container automatically waits for PostgreSQL health, runs `migrate`, executes `seed_demo_data` (idempotently), collects static files, and starts Gunicorn on port `8000`.
 
-- 📐 [**Code Architecture & 100% Codebase Reading Guide**](docs/CODE_ARCHITECTURE.md)
-- 🗃️ [**Database Schema & Business Logic Reference**](docs/DATABASE_AND_BUSINESS_LOGIC.md)
+3. Open the web interfaces:
+   - **Live Admin Dashboard (Map + Charts):** `http://localhost:8000/dashboard/`
+   - **Django Admin (Master Data):** `http://localhost:8000/admin/`
+   - **Swagger API Docs:** `http://localhost:8000/api/docs/`
+
+### Alternative: Run Backend Locally Without Docker (SQLite)
+```powershell
+cd backend
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_demo_data
+.\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
+```
+
+---
+
+## Running the Flutter Mobile App (`mobile/`)
+
+```powershell
+cd mobile
+flutter pub get
+flutter run
+```
+
+### Configuring the Backend API URL
+On the Flutter **Login Screen**, tap **"إعدادات عنوان الخادم (API URL)"** to set the backend URL:
+- **Android Emulator:** `http://10.0.2.2:8000` *(default on Android)*
+- **Windows Desktop / Chrome Web:** `http://127.0.0.1:8000` *(default on Web/Desktop)*
+- **Physical Phone on Same Wi-Fi:** `http://<YOUR_PC_LAN_IP>:8000` (e.g. `http://192.168.1.15:8000`)
+
+You can also tap **"المتابعة بالوضع المحلي (أوفلاين)"** to test all offline features without a running server.
+
+---
+
+## Default Demo Credentials
+
+| Role | Username | Password | Access |
+|---|---|---|---|
+| **Admin** | `admin` | `admin123` | `/admin/`, `/dashboard/`, Full API |
+| **Field Sales Rep 1** | `rep1` | `rep123` | Flutter Mobile App (East Cairo / Nasr City) |
+| **Field Sales Rep 2** | `rep2` | `rep123` | Flutter Mobile App (Giza / Mohandessin) |
+
+---
+
+## Documentation
+- [**API Reference & Sample Payloads**](docs/API_REFERENCE.md)
+- [**System Architecture, Offline Sync & GPS Flow**](docs/ARCHITECTURE.md)
+- [**Docker Deployment & Troubleshooting Guide**](docs/DEPLOYMENT.md)
+- [**Mobile Codebase Reading Guide**](docs/CODE_ARCHITECTURE.md)
+- [**Local SQLite ERP Business Logic Reference**](docs/DATABASE_AND_BUSINESS_LOGIC.md)

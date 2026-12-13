@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Backend / Python / Docker
+backend/.venv/
+backend/db.sqlite3
+backend/staticfiles/
+**/__pycache__/
+.env
+mobile/build/
+mobile/.dart_tool/

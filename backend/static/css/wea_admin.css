@@ -1,0 +1,47 @@
+/* WEA Pharma Field Sales — #27BEBE Teal Theme for Django Admin */
+:root {
+  --primary: #27BEBE;
+  --secondary: #1A8B8B;
+  --accent: #CCFBFB;
+  --header-bg: #1A8B8B;
+  --header-color: #ffffff;
+  --header-link-color: #ffffff;
+  --link-fg: #1A8B8B;
+  --link-hover-color: #196E6E;
+  --button-bg: #27BEBE;
+  --button-hover-bg: #1FA8A8;
+  --default-button-bg: #1A8B8B;
+  --default-button-hover-bg: #196E6E;
+}
+
+#header {
+  background: linear-gradient(135deg, #27BEBE 0%, #1A8B8B 100%);
+  color: #ffffff;
+  border-bottom: 1px solid #196E6E;
+}
+
+div.breadcrumbs {
+  background: #F0FDFD;
+  color: #1A8B8B;
+  border-bottom: 1px solid #CCFBFB;
+}
+
+div.breadcrumbs a {
+  color: #196E6E;
+  font-weight: 700;
+}
+
+.module h2, .module caption, .inline-group h2 {
+  background: #27BEBE;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+  background: #27BEBE;
+  border-radius: 8px;
+}
+
+.button:hover, input[type=submit]:hover, input[type=button]:hover, .submit-row input:hover {
+  background: #1FA8A8;
+}

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEA Field Sales — لوحة تحكم المناديب والمبيعات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --brand-50: #F0FDFD;
+      --brand-100: #CCFBFB;
+      --brand-200: #99F6F6;
+      --brand-500: #27BEBE;
+      --brand-600: #1FA8A8;
+      --brand-700: #1A8B8B;
+      --slate-50: #F8FAFC;
+      --slate-100: #F1F5F9;
+      --slate-200: #E2E8F0;
+      --slate-500: #64748B;
+      --slate-700: #334155;
+      --slate-900: #0F172A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      min-height: 100vh;
+    }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 500;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #27BEBE, #2DD4BF);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+    }
+    .brand h1 { font-size: 17px; font-weight: 900; color: var(--slate-900); }
+    .brand p { font-size: 12px; color: var(--slate-500); }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--slate-200);
+      background: #fff;
+      color: var(--slate-700);
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: var(--brand-500);
+      border-color: var(--brand-500);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--brand-600); }
+    .btn:hover { background: var(--slate-100); }
+    .btn-primary:hover { background: var(--brand-600); }
+
+    .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 40px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--slate-500); }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--slate-900);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub { font-size: 11px; color: var(--brand-700); margin-top: 4px; font-weight: 700; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--slate-900); }
+    .legend-pills { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; font-weight: 700; }
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+    }
+    .pill-rep { background: #F0FDFD; color: #1A8B8B; border-color: #99F6F6; }
+    .pill-cust { background: #F0F9FF; color: #075985; border-color: #BAE6FD; }
+    .pill-chk { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+
+    #live-map {
+      width: 100%;
+      height: 390px;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      z-index: 1;
+    }
+    .chart-wrap { position: relative; height: 260px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    th { background: var(--slate-50); color: var(--slate-500); font-weight: 800; font-size: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .badge-confirmed { background: #ECFDF5; color: #047857; }
+    .badge-cancelled { background: #FFF1F2; color: #BE123C; }
+    .pdf-link {
+      color: var(--brand-700);
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .pdf-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">WEA</div>
+      <div>
+        <h1>WEA Field Sales — لوحة تحكم المناديب والمبيعات</h1>
+        <p>Live GPS Tracking • Sales Analytics • Master Data Management</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" onclick="refreshDashboard()">تحديث البيانات ↻</button>
+      <a class="btn" href="/api/docs/" target="_blank">Swagger API Docs</a>
+      <a class="btn btn-primary" href="/admin/">لوحة الإدارة (Django Admin)</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">إجمالي المبيعات (Total Sales)</div>
+        <div class="kpi-value" id="kpi-sales">—</div>
+        <div class="kpi-sub" id="kpi-orders">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">إجمالي التحصيلات (Collections)</div>
+        <div class="kpi-value" id="kpi-collections">—</div>
+        <div class="kpi-sub">مدفوعات مستلمة EGP</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">المديونيات المستحقة (Receivables)</div>
+        <div class="kpi-value" id="kpi-receivables">—</div>
+        <div class="kpi-sub">أرصدة العملاء المفتوحة</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">زيارات اليوم (Today's Visits)</div>
+        <div class="kpi-value" id="kpi-visits">—</div>
+        <div class="kpi-sub" id="kpi-reps">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">نواقص المخزون (Low Stock)</div>
+        <div class="kpi-value" id="kpi-low-stock">—</div>
+        <div class="kpi-sub">أصناف تحتاج إعادة طلب</div>
+      </div>
+    </section>
+
+    <!-- Live GPS Map -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">خريطة التتبع المباشر للمناديب والزيارات (Live GPS Map)</div>
+        <div class="legend-pills">
+          <span class="pill pill-rep">● مناديب المبيعات (آخر موقع)</span>
+          <span class="pill pill-cust">● مواقع العملاء</span>
+          <span class="pill pill-chk">● تسجيلات الوصول (Check-ins)</span>
+        </div>
+      </div>
+      <div id="live-map"></div>
+    </section>
+
+    <!-- Analytics Charts -->
+    <section class="grid-2">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">اتجاه المبيعات اليومية (آخر 14 يوم)</div>
+        </div>
+        <div class="chart-wrap"><canvas id="salesTrendChart"></canvas></div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">التحصيلات مقابل المديونيات (Collections vs. Receivables)</div>
+        </div>
+        <div class="chart-wrap"><canvas id="collectionsChart"></canvas></div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">أفضل مناديب المبيعات (Top Field Reps)</div>
+        </div>
+        <div class="chart-wrap"><canvas id="topRepsChart"></canvas></div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title">الأصناف الأكثر مبيعاً (Top Products)</div>
+        </div>
+        <div class="chart-wrap"><canvas id="topProductsChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Recent Orders Table -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">أحدث فواتير المبيعات (Recent Sales Orders)</div>
+        <a class="btn" href="/admin/core/salesorder/">عرض الكل</a>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الفاتورة</th>
+              <th>العميل</th>
+              <th>المندوب</th>
+              <th>الإجمالي</th>
+              <th>المدفوع</th>
+              <th>الحالة</th>
+              <th>التاريخ</th>
+              <th>الفاتورة PDF</th>
+            </tr>
+          </thead>
+          <tbody id="recent-orders-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  {{ metrics|json_script:"initial-metrics" }}
+  <script>
+    const fmtEGP = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+
+    const map = L.map('live-map').setView([30.0444, 31.2357], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    const markersLayer = L.layerGroup().addTo(map);
+
+    let salesTrendChart, collectionsChart, topRepsChart, topProductsChart;
+
+    function renderDashboard(data) {
+      const k = data.kpis;
+      document.getElementById('kpi-sales').textContent = fmtEGP(k.total_sales);
+      document.getElementById('kpi-orders').textContent = `${k.orders_count} فاتورة مؤكدة`;
+      document.getElementById('kpi-collections').textContent = fmtEGP(k.total_collections);
+      document.getElementById('kpi-receivables').textContent = fmtEGP(k.total_receivables);
+      document.getElementById('kpi-visits').textContent = `${k.visits_completed} / ${k.visits_total}`;
+      document.getElementById('kpi-reps').textContent = `${k.active_reps_count} مندوب نشط`;
+      document.getElementById('kpi-low-stock').textContent = k.low_stock_count;
+
+      // Update Map Markers
+      markersLayer.clearLayers();
+      const bounds = [];
+
+      (data.map.customers || []).forEach(c => {
+        const m = L.circleMarker([c.lat, c.lng], {
+          radius: 7, fillColor: '#0284C7', color: '#ffffff', weight: 2, fillOpacity: 0.9
+        }).bindPopup(`<b>${c.name}</b> (${c.code})<br/>${c.address || ''}<br/>الرصيد: ${fmtEGP(c.receivable_balance)}`);
+        m.addTo(markersLayer);
+        bounds.push([c.lat, c.lng]);
+      });
+
+      (data.map.checkins || []).forEach(v => {
+        const m = L.circleMarker([v.lat, v.lng], {
+          radius: 8, fillColor: '#059669', color: '#ffffff', weight: 2, fillOpacity: 0.9
+        }).bindPopup(`<b>Check-in: ${v.rep_name}</b><br/>العميل: ${v.customer_name}<br/>الوقت: ${v.time}`);
+        m.addTo(markersLayer);
+        bounds.push([v.lat, v.lng]);
+      });
+
+      (data.map.reps || []).forEach(r => {
+        const m = L.circleMarker([r.lat, r.lng], {
+          radius: 11, fillColor: '#27BEBE', color: '#0F172A', weight: 2.5, fillOpacity: 1
+        }).bindPopup(`<b>المندوب: ${r.name}</b> (@${r.username})<br/>المنطقة: ${r.territory}<br/>آخر تحديث: ${r.timestamp}`);
+        m.addTo(markersLayer);
+        bounds.push([r.lat, r.lng]);
+      });
+
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
+      }
+
+      // Charts
+      if (salesTrendChart) salesTrendChart.destroy();
+      salesTrendChart = new Chart(document.getElementById('salesTrendChart'), {
+        type: 'line',
+        data: {
+          labels: data.charts.sales_trend.labels,
+          datasets: [{
+            label: 'المبيعات (ج.م)',
+            data: data.charts.sales_trend.values,
+            borderColor: '#27BEBE',
+            backgroundColor: 'rgba(39, 190, 190, 0.16)',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2.5,
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      if (collectionsChart) collectionsChart.destroy();
+      collectionsChart = new Chart(document.getElementById('collectionsChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['التحصيلات (Collections)', 'المديونيات (Receivables)'],
+          datasets: [{
+            data: [
+              data.charts.collections_vs_receivables.collections,
+              data.charts.collections_vs_receivables.receivables
+            ],
+            backgroundColor: ['#27BEBE', '#F59E0B'],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      if (topRepsChart) topRepsChart.destroy();
+      topRepsChart = new Chart(document.getElementById('topRepsChart'), {
+        type: 'bar',
+        data: {
+          labels: (data.charts.top_reps || []).map(r => r.name),
+          datasets: [{
+            label: 'إجمالي المبيعات (ج.م)',
+            data: (data.charts.top_reps || []).map(r => r.total),
+            backgroundColor: '#1FA8A8',
+            borderRadius: 8
+          }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+      });
+
+      if (topProductsChart) topProductsChart.destroy();
+      topProductsChart = new Chart(document.getElementById('topProductsChart'), {
+        type: 'bar',
+        data: {
+          labels: (data.charts.top_products || []).map(p => p.name),
+          datasets: [{
+            label: 'إيراد الصنف (ج.م)',
+            data: (data.charts.top_products || []).map(p => p.revenue),
+            backgroundColor: '#0EA5E9',
+            borderRadius: 8
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // Recent orders table
+      const tbody = document.getElementById('recent-orders-body');
+      tbody.innerHTML = (data.recent_orders || []).map(o => `
+        <tr>
+          <td><b>${o.order_number}</b></td>
+          <td>${o.customer_name}</td>
+          <td>${o.rep_name}</td>
+          <td>${fmtEGP(o.total)}</td>
+          <td>${fmtEGP(o.paid_amount)}</td>
+          <td><span class="badge badge-${o.status}">${o.status}</span></td>
+          <td>${o.created_at}</td>
+          <td><a class="pdf-link" href="/api/orders/${o.id}/invoice.pdf" target="_blank">تحميل PDF</a></td>
+        </tr>
+      `).join('');
+    }
+
+    async function refreshDashboard() {
+      const res = await fetch('/api/dashboard/metrics/');
+      if (res.ok) {
+        renderDashboard(await res.json());
+      }
+    }
+
+    const initialData = JSON.parse(document.getElementById('initial-metrics').textContent);
+    renderDashboard(initialData);
+  </script>
+</body>
+</html>

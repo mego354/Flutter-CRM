@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/wea_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" style="display:flex;align-items:center;gap:12px;">
+  <a href="{% url 'admin:index' %}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;">
+    <span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:8px;font-size:13px;">WEA</span>
+    <span>WEA Field Sales Admin</span>
+  </a>
+  <a href="/dashboard/" style="background:#fff;color:#1A8B8B;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;">
+    Live Dashboard &amp; Map
+  </a>
+  <a href="/api/docs/" style="background:rgba(255,255,255,0.18);color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;">
+    API Docs
+  </a>
+</div>
+{% endblock %}
